@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SayaMed — запись на приём, Караганда</title>
+<meta name="claude:search" content="Сайт клиники SayaMed в Караганде: гинеколог и врач УЗИ, гастроэнтеролог. Календарь свободных дат и часов и форма записи на приём. Интерфейс на русском и казахском.">
+<style>
+:root{--bg:#f4f7f6;--card:#fff;--ink:#10252b;--muted:#5b6f74;--line:#dbe5e3;--brand:#0b7a75;--on:#fff;--soft:#e2f2ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1719;--card:#152326;--ink:#e8f1ef;--muted:#99afb0;--line:#26393c;--brand:#39b8ad;--on:#06201e;--soft:#183633}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.w{max-width:760px;margin:auto;padding:0 16px}h1,h2,h3{line-height:1.2;margin:24px 0 10px}
+button,input{font:inherit;color:inherit;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default;text-decoration:line-through}.on{background:var(--brand);color:var(--on);border-color:var(--brand)}
+a{color:var(--brand)}header{background:var(--soft);padding:18px 0 22px}.top{display:flex;justify-content:space-between;align-items:center}.logo{font-size:24px;font-weight:800;color:var(--brand)}
+.muted{color:var(--muted);font-size:14px}.docs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}.docs button{text-align:left}.docs small{display:block;opacity:.8}
+.row{display:flex;flex-wrap:wrap;gap:8px}.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:8px}.days button{min-width:86px}.days small{display:block;font-size:12px}
+form input:not([type=checkbox]){width:100%;margin-bottom:10px}form .send{width:100%;margin-top:10px;font-weight:600}
+#msg{font-weight:600;margin:12px 0}footer{border-top:1px solid var(--line);margin-top:32px;padding:20px 0;font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="top"><span class="logo">✚ SayaMed</span><button id="lang"></button></div>
+<h1 data-t="h1"></h1><div data-t="sub"></div><div><span data-t="addr"></span> · <a href="tel:+77004465742">+7 700 446 5742</a></div><div class="muted" id="demo"></div></div></header>
+<main class="w">
+<h2 data-t="doc"></h2><div class="docs" id="docs"></div>
+<h2 data-t="srv"></h2><div class="row" id="srv"></div>
+<h2 data-t="day"></h2><div class="row days" id="days"></div>
+<h2 data-t="time"></h2><p class="muted" data-t="legend"></p><div class="times" id="times"></div>
+<h2 data-t="book"></h2>
+<form id="f"><input id="name" autocomplete="name" required maxlength="120"><input id="phone" type="tel" autocomplete="tel" required>
+<label><input type="checkbox" required> <span data-t="agree"></span></label>
+<button class="on send" id="send" data-t="book"></button></form>
+<p id="msg" role="status"></p>
+</main>
+<footer><div class="w" data-t="foot"></div></footer>
+<script src="config.js"></script>
+<script>
+const T={ru:{addr:"ул. Сарыарқа, 6",h1:"Запись на приём онлайн",sub:"г. Караганда · понедельник–пятница, 10:00–18:00",doc:"Врач",srv:"Услуга",day:"Дата",time:"Время",legend:"Зачёркнутые часы заняты или уже прошли.",book:"Записаться",name:"ФИО",phone:"Номер телефона: +7 7__ ___ __ __",agree:"Согласен(на) на обработку моих персональных данных для записи на приём",foot:"SayaMed, г. Караганда. Имеются противопоказания, необходима консультация специалиста. Экстренная помощь: 103.",free:"свободно",pick:"Выберите свободное время.",bad:"Проверьте ФИО и номер (11 цифр).",ok:"Вы записаны",taken:"Это время только что заняли. Выберите другое.",limit:"На этот номер уже есть 3 записи.",fail:"Нет связи с сервером. Попробуйте ещё раз.",demo:"Демо-режим: база не подключена, записи видны только на этом устройстве."},
+kz:{addr:"Сарыарқа көшесі, 6",h1:"Қабылдауға онлайн жазылу",sub:"Қарағанды қ. · дүйсенбі–жұма, 10:00–18:00",doc:"Дәрігер",srv:"Қызмет",day:"Күні",time:"Уақыты",legend:"Сызылған сағаттар бос емес немесе өтіп кеткен.",book:"Жазылу",name:"Тегі, аты, әкесінің аты",phone:"Телефон нөмірі: +7 7__ ___ __ __",agree:"Қабылдауға жазылу үшін дербес деректерімді өңдеуге келісемін",foot:"SayaMed, Қарағанды қ. Қарсы көрсетілімдер бар, маман кеңесі қажет. Жедел жәрдем: 103.",free:"бос",pick:"Бос уақытты таңдаңыз.",bad:"Аты-жөні мен нөмірді тексеріңіз (11 сан).",ok:"Сіз жазылдыңыз",taken:"Бұл уақытты жаңа ғана алып қойды. Басқасын таңдаңыз.",limit:"Бұл нөмірге 3 жазба бар.",fail:"Сервермен байланыс жоқ. Қайталап көріңіз.",demo:"Демо-режим: база қосылмаған, жазбалар тек осы құрылғыда көрінеді."}};
+const $=i=>document.getElementById(i),live=!DEMO;
+let L="ru",doc="saya",srv=0,day=null,time=null,busy=[],loaded=false,demo=[];
+try{L=localStorage.getItem("sm-lang")==="kz"?"kz":"ru";if(!live)demo=JSON.parse(localStorage.getItem("sm-demo"))||[]}catch{}
+const taken=(d,s)=>busy.some(b=>b.doctor===doc&&b.day===d&&b.slot.slice(0,5)===s);
+const free=d=>loaded?SLOTS.filter(s=>d+"T"+s>nowKz()&&!taken(d,s)):[];
+function btn(text,on,fn,small,off){const b=document.createElement("button");b.type="button";b.textContent=text;b.className=on?"on":"";b.disabled=!!off;b.onclick=()=>{fn();$("msg").textContent="";render()};if(small){const s=document.createElement("small");s.textContent=small;b.append(s)}return b}
+function render(){const t=T[L],li=L==="ru"?0:1;document.documentElement.lang=li?"kk":"ru";
+document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t[e.dataset.t]);$("lang").textContent=li?"Русский":"Қазақша";$("name").placeholder=t.name;$("phone").placeholder=t.phone;$("demo").textContent=live?"":t.demo;
+$("docs").replaceChildren(...Object.entries(DOCTORS).map(([k,d])=>btn(d.name,k===doc,()=>{doc=k;srv=0;time=null},d[L])));
+$("srv").replaceChildren(...DOCTORS[doc].services.map((s,i)=>btn(s[li],i===srv,()=>srv=i)));
+const days=workdays(12);if(!days.includes(day))day=days.find(d=>free(d).length)||days[0];
+$("days").replaceChildren(...days.map(d=>{const n=free(d).length;return btn(new Date(d).toLocaleDateString(li?"kk":"ru",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"}),d===day,()=>{day=d;time=null},loaded?t.free+": "+n:"…",loaded&&!n)}));
+if(time&&!free(day).includes(time))time=null;
+$("times").replaceChildren(...SLOTS.map(s=>btn(s,s===time,()=>time=s,null,!free(day).includes(s))));
+$("send").disabled=!loaded}
+async function load(){try{busy=live?await api("busy"):demo;loaded=true;if($("msg").textContent===T[L].fail)$("msg").textContent=""}catch{loaded=false;$("msg").textContent=T[L].fail}render()}
+$("f").onsubmit=async e=>{e.preventDefault();const t=T[L],name=$("name").value.trim();let phone=$("phone").value.replace(/\D/g,"");if(phone[0]==="8")phone="7"+phone.slice(1);
+if(!time)return $("msg").textContent=t.pick;if(name.length<2||!/^7\d{10}$/.test(phone))return $("msg").textContent=t.bad;
+const d=day,s=time,info=DOCTORS[doc].name+", "+d.split("-").reverse().join(".")+", "+s;$("send").disabled=true;let msg=t.ok+": "+info;
+try{if(live)await api("book",{doctor:doc,day:d,slot:s,service:DOCTORS[doc].services[srv][0],name,phone});
+else{demo.push({doctor:doc,day:d,slot:s});try{localStorage.setItem("sm-demo",JSON.stringify(demo))}catch{}}
+$("f").reset();time=null}
+catch(err){msg=/TAKEN/.test(err.message)?t.taken:/LIMIT/.test(err.message)?t.limit:t.fail}
+await load();$("msg").textContent=msg};
+$("lang").onclick=()=>{L=L==="ru"?"kz":"ru";try{localStorage.setItem("sm-lang",L)}catch{}$("msg").textContent="";render()};
+render();load();setInterval(load,20000);
+</script>
+</body>
+</html>

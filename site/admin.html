@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>SayaMed — записи (для клиники)</title>
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:900px;margin:auto;padding:16px;color-scheme:light dark}input,select,button{font:inherit;padding:8px;margin:0 6px 8px 0}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #8884;padding:8px;text-align:left}.s{overflow-x:auto}</style>
+</head>
+<body>
+<h1>SayaMed: записи</h1>
+<form id="login"><input id="pass" type="password" placeholder="Пароль" required><button>Войти</button></form>
+<div id="app" hidden>
+<h3>Закрыть время (запись по телефону, перерыв)</h3>
+<form id="add"><select id="doc"></select><input id="day" type="date" required><select id="time"></select><input id="name" placeholder="ФИО или «Перерыв»" required minlength="2"><input id="phone" placeholder="Телефон"><button>Занять</button></form>
+<h3>Предстоящие записи</h3><div class="s"><table><thead><tr><th>Дата</th><th>Время</th><th>Врач</th><th>Услуга</th><th>ФИО</th><th>Телефон</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+</div>
+<p id="msg" role="status"></p>
+<script src="config.js"></script>
+<script>
+const $=i=>document.getElementById(i);
+for(const [k,d] of Object.entries(DOCTORS))$("doc").add(new Option(d.name,k));SLOTS.forEach(s=>$("time").add(new Option(s)));
+async function load(){try{const rows=await api("list",{});
+$("rows").replaceChildren(...rows.map(r=>{const tr=document.createElement("tr");for(const v of[r.day.split("-").reverse().join("."),r.slot.slice(0,5),DOCTORS[r.doctor].name.split(" ")[1],r.service,r.name,r.phone]){const td=document.createElement("td");if(v===r.phone&&v){const a=document.createElement("a");a.href="tel:+"+v.replace(/\D/g,"");a.textContent="+"+v.replace(/\D/g,"");td.append(a)}else td.textContent=v;tr.append(td)}
+const b=document.createElement("button");b.textContent="Отменить";b.onclick=async()=>{if(b.textContent==="Отменить"){b.textContent="Точно отменить?";return}await api("delete",{id:r.id});load()};const td=document.createElement("td");td.append(b);tr.append(td);return tr}))}
+catch(e){$("msg").textContent=e.status===401?"Сессия закончилась, обновите страницу и войдите снова.":"Не удалось загрузить записи."}}
+$("login").onsubmit=async e=>{e.preventDefault();try{await api("login",{password:$("pass").value});$("login").hidden=true;$("app").hidden=false;$("msg").textContent="";load();setInterval(load,20000)}catch(err){$("msg").textContent=err.message==="WAIT"?"Много неудачных попыток. Подождите 15 минут.":err.message==="AUTH"?"Неверный пароль.":"Нет связи с сервером."}};
+$("add").onsubmit=async e=>{e.preventDefault();try{await api("add",{doctor:$("doc").value,day:$("day").value,slot:$("time").value,service:"Добавлено клиникой",name:$("name").value,phone:$("phone").value});$("msg").textContent="Время занято.";e.target.reset();load()}catch(err){$("msg").textContent=/TAKEN/.test(err.message)?"Это время уже занято.":"Не удалось сохранить."}};
+</script>
+</body>
+</html>
